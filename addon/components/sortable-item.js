@@ -1,16 +1,16 @@
 import Ember from 'ember';
-import { Promise, defer } from 'rsvp';
+import {Promise, defer} from 'rsvp';
 import Component from '@ember/component';
-import { computed, defineProperty } from '@ember/object';
-import { run, throttle } from '@ember/runloop';
-import { DEBUG } from '@glimmer/env';
+import {computed, defineProperty} from '@ember/object';
+import {run, throttle} from '@ember/runloop';
+import {DEBUG} from '@glimmer/env';
 import scrollParent from '../system/scroll-parent';
 import ScrollContainer from '../system/scroll-container';
 import layout from '../templates/components/sortable-item';
-import { getBorderSpacing } from '../utils/css-calculation';
-import { DRAG_ACTIONS, ELEMENT_CLICK_ACTION, END_ACTIONS } from '../utils/constant';
-import { getX, getY } from '../utils/coordinate';
-import { buildWaiter } from 'ember-test-waiters';
+import {getBorderSpacing} from '../utils/css-calculation';
+import {DRAG_ACTIONS, ELEMENT_CLICK_ACTION, END_ACTIONS} from '../utils/constant';
+import {getX, getY} from '../utils/coordinate';
+import {buildWaiter} from 'ember-test-waiters';
 
 const sortableItemWaiter = buildWaiter("sortable-item-waiter");
 
@@ -34,24 +34,24 @@ export default Component.extend({
   attributeBindings: ['data-test-selector', 'tabindex'],
 
   /**
-    Model which the item represents.
-    @property model
-    @type Object
-    @default null
-  */
+   Model which the item represents.
+   @property model
+   @type Object
+   @default null
+   */
   model: null,
 
   /**
-    Selector for the element to use as handle.
-    1. By default, we will hook it the yielded sortable-handle.
-    2. If you don't use the sortable-handle, the entire element will be used as the handle.
-    3. In very rare situations, if you want to use a handle, but not the sortable-handle,
-       you can override this class with your own handle's selector. This behavior will be
-       synonymous with v1
-    @property handle
-    @type String
-    @default "[data-sortable-handle]"
-  */
+   Selector for the element to use as handle.
+   1. By default, we will hook it the yielded sortable-handle.
+   2. If you don't use the sortable-handle, the entire element will be used as the handle.
+   3. In very rare situations, if you want to use a handle, but not the sortable-handle,
+   you can override this class with your own handle's selector. This behavior will be
+   synonymous with v1
+   @property handle
+   @type String
+   @default "[data-sortable-handle]"
+   */
   handle: "[data-sortable-handle]",
 
   /**
@@ -77,75 +77,77 @@ export default Component.extend({
   isDragging: false,
 
   /**
-    Action that fires when the item starts being dragged.
-    @property onDragStart
-    @type Action
-    @param object item model
-    @default null
-  */
-  onDragStart: function() {},
+   Action that fires when the item starts being dragged.
+   @property onDragStart
+   @type Action
+   @param object item model
+   @default null
+   */
+  onDragStart: function () {
+  },
 
   /**
-    Action that fires when the item stops being dragged.
-    @property onDragStop
-    @type Action
-    @param object item model
-    @default null
-  */
-  onDragStop: function() {},
+   Action that fires when the item stops being dragged.
+   @property onDragStop
+   @type Action
+   @param object item model
+   @default null
+   */
+  onDragStop: function () {
+  },
 
   /**
-    True if the item is currently dropping.
-    @property isDropping
-    @type Boolean
-    @default false
-  */
+   True if the item is currently dropping.
+   @property isDropping
+   @type Boolean
+   @default false
+   */
   isDropping: false,
 
   /**
-    True if the item was dropped during the interaction
-    @property wasDropped
-    @type Boolean
-    @default false
-  */
+   True if the item was dropped during the interaction
+   @property wasDropped
+   @type Boolean
+   @default false
+   */
   wasDropped: false,
 
   /**
-    @property isBusy
-    @type Boolean
-  */
+   @property isBusy
+   @type Boolean
+   */
   isBusy: computed.or('isDragging', 'isDropping'),
 
   /**
-    The frequency with which the group is informed
-    that an update is required.
-    @property updateInterval
-    @type Number
-    @default 125
-  */
+   The frequency with which the group is informed
+   that an update is required.
+   @property updateInterval
+   @type Number
+   @default 125
+   */
   updateInterval: 125,
 
   /**
-    Additional spacing between active item and the rest of the elements.
-    @property spacing
-    @type Number
-    @default 0[px]
-  */
+   Additional spacing between active item and the rest of the elements.
+   @property spacing
+   @type Number
+   @default 0[px]
+   */
   spacing: 0,
 
   /**
-    Removes the ability for the current item to be dragged
-    @property isDraggingDisabled
-    @type Boolean
-    @default false
-  */
+   Removes the ability for the current item to be dragged
+   @property isDraggingDisabled
+   @type Boolean
+   @default false
+   */
   isDraggingDisabled: false,
 
   /**
-    @private
-    Allows host instance to use the `group` property for something else with
-    minimal overriding.
-  */
+   @private
+   Allows host instance to use the `group` property for something else with
+   minimal overriding.
+   */
   _direction: computed.readOnly('direction'),
 
   init() {
@@ -154,8 +156,8 @@ export default Component.extend({
   },
 
   /**
-    @method didInsertElement
-  */
+   @method didInsertElement
+   */
   didInsertElement() {
     this._super(...arguments);
 
@@ -175,8 +177,8 @@ export default Component.extend({
   },
 
   /**
-    @method willDestroyElement
-  */
+   @method willDestroyElement
+   */
   willDestroyElement() {
     this._super(...arguments);
     this.deregisterItem(this);
@@ -190,11 +192,15 @@ export default Component.extend({
   },
 
   /**
-    @method mouseDown
-  */
+   @method mouseDown
+   */
   mouseDown(event) {
-    if (event.which !== 1) { return; }
-    if (event.ctrlKey) { return; }
+    if (event.which !== 1) {
+      return;
+    }
+    if (event.ctrlKey) {
+      return;
+    }
 
     this._primeDrag(event);
   },
@@ -212,28 +218,32 @@ export default Component.extend({
   },
 
   /**
-    @method touchStart
-  */
+   @method touchStart
+   */
   touchStart(event) {
     this._primeDrag(event);
   },
 
   /**
-    @method freeze
-  */
+   @method freeze
+   */
   freeze() {
     let el = this.element;
-    if (!el) { return; }
+    if (!el) {
+      return;
+    }
 
     el.style.transition = 'none';
   },
 
   /**
-    @method reset
-  */
+   @method reset
+   */
   reset() {
     let el = this.element;
-    if (!el) { return; }
+    if (!el) {
+      return;
+    }
 
     delete this._y;
     delete this._x;
@@ -242,11 +252,13 @@ export default Component.extend({
   },
 
   /**
-    @method thaw
-  */
+   @method thaw
+   */
   thaw() {
     let el = this.element;
-    if (!el) { return; }
+    if (!el) {
+      return;
+    }
 
     el.style.transition = '';
   },
@@ -316,7 +328,9 @@ export default Component.extend({
    * @private
    */
   _startDrag(event) {
-    if (this.isDestroying || this.get('isBusy')) { return; }
+    if (this.isDestroying || this.get('isBusy')) {
+      return;
+    }
 
     let drag = this._makeDragHandler(event);
     let dragThrottled = ev => throttle(this, drag, ev, 16, false);
@@ -340,9 +354,9 @@ export default Component.extend({
   },
 
   /**
-    The maximum scroll speed when dragging element.
-    @property maxScrollSpeed
-    @default 20
+   The maximum scroll speed when dragging element.
+   @property maxScrollSpeed
+   @default 20
    */
   maxScrollSpeed: 20,
 
@@ -383,7 +397,9 @@ export default Component.extend({
     }
 
     let createFakeEvent = () => {
-      if (this._pageX == null && this._pageY == null) { return; }
+      if (this._pageX == null && this._pageY == null) {
+        return;
+      }
       return {
         pageX: this._pageX,
         pageY: this._pageY,
@@ -432,11 +448,11 @@ export default Component.extend({
   },
 
   /**
-    @method _makeDragHandler
-    @param {Event} startEvent
-    @return {Function}
-    @private
-  */
+   @method _makeDragHandler
+   @param {Event} startEvent
+   @return {Function}
+   @private
+   */
   _makeDragHandler(startEvent) {
     const groupDirection = this.get('_direction');
     let dragOrigin;
@@ -480,19 +496,21 @@ export default Component.extend({
   },
 
   /**
-    @method _scheduleApplyPosition
-    @private
-  */
+   @method _scheduleApplyPosition
+   @private
+   */
   _scheduleApplyPosition() {
     run.scheduleOnce('render', this, '_applyPosition');
   },
 
   /**
-    @method _applyPosition
-    @private
-  */
+   @method _applyPosition
+   @private
+   */
   _applyPosition() {
-    if (!this.element || !this.element) { return; }
+    if (!this.element || !this.element) {
+      return;
+    }
 
     const groupDirection = this.get('_direction');
 
@@ -511,32 +529,73 @@ export default Component.extend({
   },
 
   /**
-    @method _drag
-    @private
-  */
+   @method _drag
+   @private
+   */
   _drag(dimension) {
-    if(!this.get("isDragging")) {
+    if (!this.get("isDragging")) {
       return;
     }
     let updateInterval = this.get('updateInterval');
     const groupDirection = this.get('_direction');
 
     if (groupDirection === 'x') {
-      this.set('x', dimension);
+      this.set('x', this._clampToParent(dimension));
     }
     if (groupDirection === 'y') {
-      this.set('y', dimension);
+      this.set('y', this._clampToParent(dimension));
     }
 
     throttle(this, 'update', updateInterval);
   },
 
   /**
-    @method _drop
-    @private
-  */
+   * Clamp the incoming x/y target so the item cannot leave its parent container.
+   * Coordinates are in the offset parent content-box space (same as offsetTop/Left).
+   *
+   * @method _clampToParent
+   * @param {Number} value proposed x or y (depending on group direction)
+   * @return {Number} clamped value
+   * @private
+   */
+  _clampToParent(value) {
+    if (!this.get('containToParent')) {
+      return value;
+    }
+    let el = this.element;
+    if (!el || !el.parentNode) {
+      return value;
+    }
+
+    let parent = el.parentNode;
+    const dir = this.get('_direction');
+    // min/max within parent's content box
+    let min = 0;
+    let max;
+    if (dir === 'x') {
+      max = parent.clientWidth - el.offsetWidth;
+    } else if (dir === 'y') {
+      max = parent.clientHeight - el.offsetHeight;
+    } else {
+      return value;
+    }
+    // Guard: item might be larger than parent
+    if (!Number.isFinite(max)) {
+      return value;
+    }
+    max = Math.max(0, max);
+
+    return Math.min(Math.max(value, min), max);
+  },
+
+  /**
+   @method _drop
+   @private
+   */
   _drop() {
-    if (!this.element) { return; }
+    if (!this.element) {
+      return;
+    }
 
     let transitionPromise = this._waitForTransition();
 
@@ -550,9 +609,9 @@ export default Component.extend({
   },
 
   /**
-    @method _preventClick
-    @private
-  */
+   @method _preventClick
+   @private
+   */
   _preventClick() {
     const selfCancellingCallback = (event) => {
       this.element.removeEventListener(ELEMENT_CLICK_ACTION, selfCancellingCallback);
@@ -563,9 +622,9 @@ export default Component.extend({
   },
 
   /**
-    @method _preventClickHandler
-    @private
-  */
+   @method _preventClickHandler
+   @private
+   */
   _preventClickHandler(e) {
     e.stopPropagation();
     e.preventDefault();
@@ -573,10 +632,10 @@ export default Component.extend({
   },
 
   /**
-    @method _waitForTransition
-    @private
-    @return Promise
-  */
+   @method _waitForTransition
+   @private
+   @return Promise
+   */
   _waitForTransition() {
     let waiterToken;
 
@@ -607,9 +666,9 @@ export default Component.extend({
   },
 
   /**
-    @method _complete
-    @private
-  */
+   @method _complete
+   @private
+   */
   _complete() {
     this.onDragStop(this.get('model'));
     this.set('isDropping', false);
@@ -622,13 +681,15 @@ export default Component.extend({
    */
   _setGetterSetters() {
     /**
-      True if the item transitions with animation.
-      @property isAnimated
-      @type Boolean
-    */
+     True if the item transitions with animation.
+     @property isAnimated
+     @type Boolean
+     */
     defineProperty(this, 'isAnimated', {
       get() {
-        if (!this.element) { return; }
+        if (!this.element) {
+          return;
+        }
 
         let el = this.element;
         let property = getComputedStyle(el).transitionProperty;
@@ -638,10 +699,10 @@ export default Component.extend({
     });
 
     /**
-      The current transition duration in milliseconds.
-      @property transitionDuration
-      @type Number
-    */
+     The current transition duration in milliseconds.
+     @property transitionDuration
+     @type Number
+     */
     defineProperty(this, 'transitionDuration', {
       get() {
         let el = this.element;
@@ -664,10 +725,10 @@ export default Component.extend({
     });
 
     /**
-      Horizontal position of the item.
-      @property x
-      @type Number
-    */
+     Horizontal position of the item.
+     @property x
+     @type Number
+     */
     defineProperty(this, 'x', {
       get() {
         if (this._x === undefined) {
@@ -686,10 +747,10 @@ export default Component.extend({
     });
 
     /**
-      Vertical position of the item relative to its offset parent.
-      @property y
-      @type Number
-    */
+     Vertical position of the item relative to its offset parent.
+     @property y
+     @type Number
+     */
     defineProperty(this, 'y', {
       get() {
         if (this._y === undefined) {
@@ -707,10 +768,10 @@ export default Component.extend({
     });
 
     /**
-      Width of the item.
-      @property height
-      @type Number
-    */
+     Width of the item.
+     @property height
+     @type Number
+     */
     defineProperty(this, 'width', {
       get() {
         let el = this.element;
@@ -726,10 +787,10 @@ export default Component.extend({
     });
 
     /**
-      Height of the item including margins.
-      @property height
-      @type Number
-    */
+     Height of the item including margins.
+     @property height
+     @type Number
+     */
     defineProperty(this, 'height', {
       get() {
         let el = this.element;
