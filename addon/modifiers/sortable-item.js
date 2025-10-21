@@ -40,6 +40,8 @@ export default class SortableItemModifier extends Modifier {
 
   className = "sortable-item";
 
+  clampToParent = false;
+
   _sortableGroup;
   /**
    * The SortableGroupModifier this item belongs to. Assigned by the group
@@ -534,20 +536,44 @@ export default class SortableItemModifier extends Modifier {
    @private
    */
   _drag(dimension) {
-    if(!this.isDragging) {
+    if (!this.isDragging) {
       return;
     }
-    let updateInterval = this.updateInterval;
-    const groupDirection = this.direction;
 
-    if (groupDirection === 'x') {
-      this.x = dimension;
+    const updateInterval = this.updateInterval;
+    const dir = this.direction;
+
+    if (dir === 'x') {
+      const v = this.clampToParent ? this._clampToParent(dimension, 'x') : dimension;
+      this.x = v;
     }
-    if (groupDirection === 'y') {
-      this.y = dimension;
+    if (dir === 'y') {
+      const v = this.clampToParent ? this._clampToParent(dimension, 'y') : dimension;
+      this.y = v;
     }
 
     throttle(this, this.sortableGroup.update, updateInterval);
+  }
+
+  /**
+   * Clamp the proposed x/y against the parent’s content box.
+   * @param {number} value - proposed coordinate (x or y)
+   * @param {'x'|'y'} axis
+   */
+  _clampToParent(value, axis) {
+    const el = this.element;
+    const parent = el?.parentElement;
+    if (!parent) return value;
+
+    // visible box; excludes borders/scrollbars
+    if (axis === 'x') {
+      // If your item has big horizontal margins you can subtract them here.
+      const max = parent.clientWidth - el.offsetWidth;
+      return Math.min(Math.max(value, 0), Math.max(0, max));
+    } else {
+      const max = parent.clientHeight - el.offsetHeight;
+      return Math.min(Math.max(value, 0), Math.max(0, max));
+    }
   }
 
   /**
