@@ -40,8 +40,6 @@ export default class SortableItemModifier extends Modifier {
 
   className = "sortable-item";
 
-  clampToParent = false;
-
   _sortableGroup;
   /**
    * The SortableGroupModifier this item belongs to. Assigned by the group
@@ -86,6 +84,10 @@ export default class SortableItemModifier extends Modifier {
    */
   get updateInterval() {
     return this.args.named.updateInterval || 125;
+  }
+
+  get containToParent() {
+    return this.args.named.containToParent || false;
   }
 
   /**
@@ -544,11 +546,11 @@ export default class SortableItemModifier extends Modifier {
     const dir = this.direction;
 
     if (dir === 'x') {
-      const v = this.clampToParent ? this._clampToParent(dimension, 'x') : dimension;
+      const v = this.containToParent ? this._clampToParent(dimension, 'x') : dimension;
       this.x = v;
     }
     if (dir === 'y') {
-      const v = this.clampToParent ? this._clampToParent(dimension, 'y') : dimension;
+      const v = this.containToParent ? this._clampToParent(dimension, 'y') : dimension;
       this.y = v;
     }
 
