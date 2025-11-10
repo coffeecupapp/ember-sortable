@@ -690,7 +690,7 @@ export default class SortableGroupModifier extends Modifier {
   _createAnnouncer() {
     const announcer = document.createElement('span');
     announcer.setAttribute('aria-live', 'polite');
-    announcer.classList.add('visually-hidden');
+    // announcer.classList.add('visually-hidden');
     return announcer;
   }
 

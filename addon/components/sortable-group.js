@@ -533,7 +533,7 @@ export default Component.extend({
   _createAnnouncer() {
     const announcer = document.createElement('span');
     announcer.setAttribute('aria-live', 'polite');
-    announcer.classList.add('visually-hidden');
+    // announcer.classList.add('visually-hidden');
     return announcer;
   },
 
